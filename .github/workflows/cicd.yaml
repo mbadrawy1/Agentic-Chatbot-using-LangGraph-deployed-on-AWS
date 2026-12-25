@@ -107,6 +107,7 @@ jobs:
 
       - name: Validate application secrets
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
@@ -162,15 +163,15 @@ jobs:
         run: |
           docker rm -f stapp 2>/dev/null || true
 
+
       - name: Run Streamlit container
         env:
           IMAGE_PATH: ${{ secrets.DOCKER_USERNAME }}/${{ secrets.IMAGE_NAME }}
-
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
-
           LANGSMITH_TRACING: ${{ secrets.LANGSMITH_TRACING }}
           LANGSMITH_ENDPOINT: ${{ secrets.LANGSMITH_ENDPOINT }}
           LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
@@ -181,15 +182,17 @@ jobs:
             --restart unless-stopped \
             --name stapp \
             -p 8501:8501 \
-            -e OPENAI_API_KEY \
-            -e GOOGLE_API_KEY \
-            -e TAVILY_API_KEY \
-            -e OPENWEATHER_API_KEY \
-            -e LANGSMITH_TRACING \
-            -e LANGSMITH_ENDPOINT \
-            -e LANGSMITH_API_KEY \
-            -e LANGSMITH_PROJECT \
+            -e GROQ_API_KEY="$GROQ_API_KEY" \
+            -e OPENAI_API_KEY="$OPENAI_API_KEY" \
+            -e GOOGLE_API_KEY="$GOOGLE_API_KEY" \
+            -e TAVILY_API_KEY="$TAVILY_API_KEY" \
+            -e OPENWEATHER_API_KEY="$OPENWEATHER_API_KEY" \
+            -e LANGSMITH_TRACING="$LANGSMITH_TRACING" \
+            -e LANGSMITH_ENDPOINT="$LANGSMITH_ENDPOINT" \
+            -e LANGSMITH_API_KEY="$LANGSMITH_API_KEY" \
+            -e LANGSMITH_PROJECT="$LANGSMITH_PROJECT" \
             "${IMAGE_PATH}:main"
+
 
       - name: Verify container is running
         run: |
